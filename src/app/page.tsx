@@ -1,4 +1,5 @@
-import Image from "next/image";
+import Link from "next/link";
+import Form from "./components/Form";
 
 export default function Home() {
   return (
@@ -20,39 +21,9 @@ export default function Home() {
       時間は30分刻みで入力<br />
       一度に入力できる人数は上限を決められる<br />
     </p>
-
-
-    <section id="form">
-      <h2>予約フォーム</h2>
-
-      <form action="/submit" method="post">
-      <div>
-        <label>氏名</label>
-        <input type="text" placeholder="山田 太郎"  />
-      </div>
-      <div>
-        <label>電話番号</label>
-        <input type="tel" placeholder="0300000000" />
-      </div>
-      <div>
-        <label>メール</label>
-        <input type="email" placeholder="address@example.com" />
-      </div>
-      <div>
-        <label>人数</label>
-        <input type="number" min={0} max={30} />名
-      </div>
-      <div>
-        <label>日時</label>
-        <input type="date" min={0} max={30} />
-        <input type="time" step={1800} />
-      </div>
-      <div>
-        <label>レストランへの要望</label>
-        <textarea rows={5} cols={33} />
-      </div>
-      </form>
-    </section>
+    <Link href="/shop" >店舗情報へ</Link>
+     <Form />
     </>
   );
+  
 }
