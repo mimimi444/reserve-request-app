@@ -1,6 +1,8 @@
 'use client';
 
+import axios from "axios";
 import { useActionState } from "react";
+import { MicrocmsReserveResponse } from "../../../domain/Shop";
 
 type FormValues = {
     [key: string]: string;
@@ -10,6 +12,7 @@ type ActionState = {
     success: boolean;
     message: string;
     data?: FormValues;
+    
 };
 
 async function submitFormAction(
@@ -17,10 +20,19 @@ async function submitFormAction(
     formData: FormData
 ): Promise<ActionState> {
     const data = Object.fromEntries(formData) as FormValues;
+    console.log(data)
+    try {
+        const response = await axios.post<MicrocmsReserveResponse>("/api/submit", data);
+        console.log("送信成功" + response); 
+    } catch (error) {
+        console.log("送信失敗" + error);
+    } finally {
+        console.log(`APIリクエストを送信しました`);
+    }
     return {
         success: true,
         message: "送信完了",
-        data
+        data: data,
     }
 }
 
@@ -68,11 +80,11 @@ return (
       <div>
         {state.message && (
             <>
-            <p>{state.message}</p>
-            <div>
-                <p>送信内容</p>
-                {state.data.name}
-            </div>
+                <p>{state.message}</p>
+                <div>
+                    <p>送信内容</p>
+                    {state.data.name}
+                </div>
             </>
         )}
       </div>

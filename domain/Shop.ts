@@ -22,6 +22,7 @@ export type MicrocmsReserve = {
     customersCount: number;
     reserveDate: string;
     reserveTime: string;
+    reserveMessage: string;
 }
 export type MicrocmsReserveResponse = {
     contents: MicrocmsReserve[];
