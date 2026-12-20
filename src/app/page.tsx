@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Form from "./components/Form";
+import { ReserveState } from "./components/ReserveState";
 
 export default function Home() {
   return (
@@ -22,7 +23,8 @@ export default function Home() {
       一度に入力できる人数は上限を決められる<br />
     </p>
     <Link href="/shop" >店舗情報へ</Link>
-     <Form />
+   <Form />
+   <ReserveState />
     </>
   );
   

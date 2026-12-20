@@ -3,7 +3,6 @@
 import axios from "axios";
 import Link from "next/link";
 import { MicrocmsResponse } from "../../../domain/Shop";
-import { cache } from "react";
 
 export default async function Shop () {
     const getMicrocmsShopItems = async ()=>{

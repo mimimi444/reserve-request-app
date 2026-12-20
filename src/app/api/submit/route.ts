@@ -1,4 +1,6 @@
-import axios, { isAxiosError } from "axios";
+"use server";
+
+import axios from "axios";
 import { NextResponse } from "next/server";
 
 export async function POST (request: Request) {
@@ -23,7 +25,6 @@ export async function POST (request: Request) {
                     },
             },
         );
-        console.log(response);
         return NextResponse.json(
             {ok: true},
             {status: 201}
