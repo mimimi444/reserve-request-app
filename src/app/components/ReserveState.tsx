@@ -1,21 +1,15 @@
-import axios from "axios";
-import { cacheTag } from "next/cache";
-import { MicrocmsReserveResponse } from "../../../domain/Shop";
+type Props = {
+  seatsLimit: number;
+  guestsAmount: number;
+};
 
-export async function ReserveState() {
-    'use cache';
-    cacheTag("reserveState");
-        const res = await axios.get<MicrocmsReserveResponse>(
-            "https://restaurant-test.microcms.io/api/v1/reserve",
-            {
-                headers: {
-                    "X-MICROCMS-API-KEY": `${process.env.MICROCMS_API_KEY}`
-                }
-            }
-        );
+export async function ReserveState({seatsLimit, guestsAmount}: Props) {
+
         return <>
         <div>予約状況：
-            {res.data.contents.length}
+            {
+                guestsAmount < seatsLimit ? `空席あります ${guestsAmount}人が予約しました` : `満席です`
+            }
         </div>
         </>
 }

@@ -3,10 +3,16 @@
 import { useActionState } from "react";
 import { submitFormAction } from "../actions/reserve";
 
+type Props = {
+  seatsLimit: number;
+  guestsAmount: number;
+};
 
-
-export default function Form (){
+export default function Form ({seatsLimit, guestsAmount}: Props){
     const [state, formAction, isPending] = useActionState(submitFormAction,{success: false, message: '',});
+
+    const isFull = guestsAmount >= seatsLimit;
+    const isFormDisabled = isPending || isFull;
     
 return (
     <>
@@ -40,7 +46,7 @@ return (
         <textarea rows={5} cols={33} name="desc" />
       </div>
       <div>
-        <button type="submit" disabled={isPending}>{isPending ? "送信中..." : "予約リクエストを送信する"}</button>
+        <button type="submit" disabled={isFormDisabled}>{isPending ? "送信中..." : "予約リクエストを送信する"}</button>
          <button type="reset">入力内容をリセット</button>
       </div>
       </form>

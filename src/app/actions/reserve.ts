@@ -2,7 +2,7 @@
 
 import axios from "axios";
 import { MicrocmsReserveResponse } from "../../../domain/Shop";
-import { updateTag } from "next/cache";
+import { cacheTag, updateTag } from "next/cache";
 
 type FormValues = {
     [key: string]: string;
@@ -20,7 +20,6 @@ export async function submitFormAction(
     formData: FormData
 ): Promise<ActionState> {
     const data = Object.fromEntries(formData) as FormValues;
-    console.log(data)
     try {
         const response = await axios.post<MicrocmsReserveResponse>(
             "https://restaurant-test.microcms.io/api/v1/reserve",
@@ -40,7 +39,6 @@ export async function submitFormAction(
                     },
             },
         );
-        console.log("送信成功" + response.data?.contents); 
         updateTag("reserveState");
 
     } catch (error) {
