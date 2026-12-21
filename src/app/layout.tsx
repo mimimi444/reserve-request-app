@@ -9,7 +9,10 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="ja">
-      <body>{children}</body>
+        <head>
+          <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      </head>
+      <body className="max-w-md m-auto pt-12 pb-12  bg-teal-50">{children}</body>
     </html>
   );
 }
