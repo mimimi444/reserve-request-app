@@ -39,7 +39,7 @@ export async function submitFormAction(
                     },
             },
         );
-        updateTag("reserveState");
+        // updateTag("reserveState");
 
     } catch (error) {
         console.log("送信失敗" + error.message);

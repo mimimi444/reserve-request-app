@@ -3,8 +3,8 @@ import { cacheTag } from "next/cache";
 import { MicrocmsReserveResponse } from "../../domain/Shop";
 
 export async function getReserveState (){
-    'use cache';
-    cacheTag("reserveState");
+    // 'use cache';
+    // cacheTag("reserveState");
 
         const res = await axios.get<MicrocmsReserveResponse>(
             "https://restaurant-test.microcms.io/api/v1/reserve",
