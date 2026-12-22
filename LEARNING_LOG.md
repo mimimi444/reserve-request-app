@@ -162,15 +162,42 @@ export default async function Home() {
 - `Form` と `ReserveState` が同じデータを使う場合は、1つの async コンポーネントの中で両方を描画すると、API へのリクエストが1回で済む。
 - `fallback` を入れておくと、`Suspense` が働いていることを画面で確認できる。
 
+### 結果
+
+`Reserve` という async コンポーネントを作り、データ取得と `ReserveState`・`Form` の描画をその中にまとめた。`page.tsx` ではそれを `<Suspense fallback>` で囲んで解決した。
+
+---
+
+## 7. フォームを送信しても予約状況が更新されない
+
+### 原因
+
+- Server Action を実行しただけでは、ページの Server Component は描画し直されない。
+- それまでは `updateTag` が描画し直すきっかけになっていたが、方法 A に変えたときにコメントアウトしていた。
+- 「キャッシュしなければ毎回最新」の「毎回」は、**ページへのリクエストごと**（リロードやページ遷移）のこと。フォームの送信は Server Action の呼び出しなので、これには含まれない。
+
+### 解決
+
+送信が成功したあとに、Server Action の中で `refresh()`（`next/cache`）を呼んだ。
+
+### 使い分け
+
+| API | 使う場面 |
+| --- | --- |
+| `refresh()` | キャッシュは使っていない。今のページを描画し直したい |
+| `updateTag(tag)` | `'use cache'` と `cacheTag` でキャッシュしたデータを更新したい |
+| `revalidatePath(path)` | 指定したパスのキャッシュをまとめて更新したい |
+
 ---
 
 ## 残っている TODO
 
-- [ ] 6 の修正（取得処理を Suspense の内側へ移す）
+- [x] 6 の修正（取得処理を Suspense の内側へ移す）
 - [ ] Server Action でも空席を確認する
 - [ ] `submitFormAction` の `catch` で `success: false` を返す
 - [ ] `state.data` が `undefined` のときの対策（`state.data?.name`）
-- [ ] 方法 A にしたことに合わせて、`updateTag` の扱いを見直す
+- [x] 方法 A にしたことに合わせて、`updateTag` の扱いを見直す → `refresh()` に置き換えた
+- [ ] 使わなくなった `cacheTag` と `updateTag` の import を消す
 - [ ] `layout.tsx` の不要な `<link>` と `<head>` を整理する
 
 ## 参考
@@ -178,4 +205,5 @@ export default async function Home() {
 - `node_modules/next/dist/docs/messages/blocking-route.md`
 - `node_modules/next/dist/docs/messages/blocking-prerender-dynamic.md`
 - `node_modules/next/dist/docs/app/api-reference/functions/connection.md`
+- `node_modules/next/dist/docs/app/api-reference/functions/refresh.md`
 - React Docs: Choosing the State Structure

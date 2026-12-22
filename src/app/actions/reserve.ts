@@ -2,7 +2,7 @@
 
 import axios from "axios";
 import { MicrocmsReserveResponse } from "../../../domain/Shop";
-import { cacheTag, updateTag } from "next/cache";
+import { cacheTag, refresh, updateTag } from "next/cache";
 
 type FormValues = {
     [key: string]: string;
@@ -39,6 +39,8 @@ export async function submitFormAction(
                     },
             },
         );
+
+        refresh();
         // updateTag("reserveState");
 
     } catch (error) {
