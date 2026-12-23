@@ -190,6 +190,51 @@ export default async function Home() {
 
 ---
 
+## 8. アクセス数が多い場合のキャッシュ戦略（Webhook によるオンデマンド再検証）
+
+### 疑問
+
+アクセスのたびに描画していると、アクセス数が多いサイトではサーバーの負荷が無駄に大きくなるのでは？
+
+### 答え：キャッシュして、データが変わったときだけ捨てる
+
+```
+[microCMS で予約が追加・編集される]
+        │ Webhook（POST）
+        ▼
+[Route Handler（例: app/api/revalidate/route.ts）]
+        │ revalidateTag("reserveState", ...)
+        ▼
+[タグのキャッシュが古い扱いになる → 次のアクセスで取り直す]
+```
+
+1. データ取得関数に `'use cache'` と `cacheTag("reserveState")` を付ける
+2. Webhook を受け取る Route Handler を作る
+3. その中で `revalidateTag` を呼ぶ
+
+管理画面で直接編集したときも反映されるので、方法 B の弱点がなくなる。
+
+### `updateTag` と `revalidateTag`
+
+| | `updateTag` | `revalidateTag` |
+| --- | --- | --- |
+| 呼べる場所 | Server Action だけ | Server Action と Route Handler |
+| 主な用途 | 自分のアプリで送信したあと、すぐ最新を見せる | 外部（Webhook など）からキャッシュを捨てる |
+
+→ 両方を組み合わせるのが実践的。自分のフォームからの送信は `updateTag`、管理画面での編集は Webhook と `revalidateTag` で反映する。
+
+### 考えておくポイント
+
+- **`revalidateTag` の第2引数（profile）は必須**（1引数の形は非推奨）
+  - `"max"`：古いデータを返しながら、裏で取り直す（速い・少しの間は古い）
+  - `{ expire: 0 }`：次のアクセスで必ず取り直す（正確・そのアクセスは遅い）
+  - 空席状況のように正確さが大事なデータでは、どちらを選ぶか検討する
+- **Webhook の受け口を守る**：Route Handler は公開された URL なので、Webhook のシークレット（署名）を確認する。シークレットは環境変数で管理し、コードやリポジトリには書かない。
+- **キャッシュしても「売りすぎ」は防げない**：キャッシュは表示を速くするためのもの。予約を受け付けるかどうかの最終判断は、Server Action の中でキャッシュを通さずに最新データを見て行う。
+- サーバーを複数台で動かす場合は、Distributed Tag Coordination（`cacheHandlers.md`）も関係する。
+
+---
+
 ## 残っている TODO
 
 - [x] 6 の修正（取得処理を Suspense の内側へ移す）
@@ -198,6 +243,7 @@ export default async function Home() {
 - [ ] `state.data` が `undefined` のときの対策（`state.data?.name`）
 - [x] 方法 A にしたことに合わせて、`updateTag` の扱いを見直す → `refresh()` に置き換えた
 - [ ] 使わなくなった `cacheTag` と `updateTag` の import を消す
+- [ ] （発展）Webhook と `revalidateTag` によるオンデマンド再検証を試す
 - [ ] `layout.tsx` の不要な `<link>` と `<head>` を整理する
 
 ## 参考
@@ -206,4 +252,6 @@ export default async function Home() {
 - `node_modules/next/dist/docs/messages/blocking-prerender-dynamic.md`
 - `node_modules/next/dist/docs/app/api-reference/functions/connection.md`
 - `node_modules/next/dist/docs/app/api-reference/functions/refresh.md`
+- `node_modules/next/dist/docs/app/api-reference/functions/revalidateTag.md`
+- `node_modules/next/dist/docs/app/api-reference/functions/updateTag.md`
 - React Docs: Choosing the State Structure
